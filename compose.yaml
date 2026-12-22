@@ -1,0 +1,52 @@
+name: llm-inference-lab
+services:
+  vllm:
+    image: vllm/vllm-openai@sha256:251eba5cc7c12fed0b75da22a9240e582b1c9e39f6fbc064f86781b963bd814f
+    gpus: all
+    shm_size: 2gb
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - hf:/root/.cache/huggingface
+      - cache:/root/.cache/vllm
+      - ./lab:/lab:ro
+    environment:
+      VLLM_NO_USAGE_STATS: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "2"
+    command: >
+      Qwen/Qwen2.5-1.5B-Instruct
+      --revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306
+      --served-model-name qwen-lab
+      --enable-auto-tool-choice --tool-call-parser hermes
+      --dtype half --max-model-len 32768
+      --gpu-memory-utilization ${GPU_FRACTION:-0.65}
+      --max-num-seqs ${MAX_SEQS:-16}
+      --max-num-batched-tokens ${BATCH_TOKENS:-2048}
+      ${EXEC_MODE--cc.mode=none -cc.cudagraph_mode=FULL_DECODE_ONLY}
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health',timeout=4)"]
+      interval: 10s
+      timeout: 6s
+      start_period: 10m
+  webui:
+    depends_on:
+      vllm:
+        condition: service_healthy
+    image: ghcr.io/open-webui/open-webui:v0.14.3-slim
+    ports:
+      - "127.0.0.1:3000:8080"
+    volumes:
+      - ui:/app/backend/data
+    environment:
+      WEBUI_AUTH: "False"
+      ENABLE_OLLAMA_API: "False"
+      OPENAI_API_BASE_URL: http://vllm:8000/v1
+      OPENAI_API_KEY: local
+      OFFLINE_MODE: "True"
+      ENABLE_VERSION_UPDATE_CHECK: "False"
+      CORS_ALLOW_ORIGIN: "http://127.0.0.1:3000;http://localhost:3000"
+volumes:
+  hf:
+  cache:
+  ui:

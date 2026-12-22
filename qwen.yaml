@@ -1,0 +1,16 @@
+services:
+  vllm:
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRITON_CACHE_DIR: /root/.cache/vllm/triton-qwen
+      TORCHINDUCTOR_COMPILE_THREADS: "1"
+    command: >
+      /root/.cache/huggingface/hub/models--Intel--Qwen3.5-4B-int4-AutoRound/snapshots/0a857215cab37e8caa857a053005a73cf98ff2c4
+      --served-model-name qwen-lab --language-model-only --enable-auto-tool-choice --tool-call-parser qwen3_coder
+      ${QWEN_CACHE---enable-prefix-caching --mamba-cache-mode align}
+      --default-chat-template-kwargs '{"enable_thinking":false}'
+      --dtype bfloat16 --max-model-len 8192
+      --gpu-memory-utilization ${QWEN_MEMORY:-0.72} --max-num-seqs ${QWEN_SEQS:-24}
+      --max-num-batched-tokens 2048
+      ${QWEN_CAPTURE---cudagraph-capture-sizes 1 2 3 4 5 6 7 8 12 16 20 24}
+      ${EXEC_MODE--cc.cudagraph_mode=FULL_DECODE_ONLY}

@@ -1,0 +1,13 @@
+services:
+  vllm:
+    environment:
+      HF_HUB_OFFLINE: "1"
+      TRITON_CACHE_DIR: /root/.cache/vllm/triton-plamo
+      TORCHINDUCTOR_COMPILE_THREADS: "1"
+    command: >
+      /root/.cache/huggingface/hub/models--pfnet--plamo-3-translate-2b/snapshots/e0a6fc1aa46e5ce72de7ec670a418b189deacd38
+      --served-model-name plamo-translate --trust-remote-code
+      --dtype bfloat16 --max-model-len 8192
+      --gpu-memory-utilization 0.72 --max-num-seqs 8
+      --max-num-batched-tokens 2048
+      ${EXEC_MODE--cc.mode=none -cc.cudagraph_mode=FULL_DECODE_ONLY}
