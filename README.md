@@ -16,6 +16,7 @@ bash lab.sh load 1 8 24 48
 ```
 
 - [高負荷時の比較](BULK.md) で独立した短い入力をまとめて処理する。
+- [1 接続の投機的デコード](DECODE.md) で、一覧の転記と自由記述の速度・出力を比べる。
 - [実験手順と測定結果](EXPERIMENTS.md) で CUDA Graph、torch.compile、Prefix Cache を切り替える。翻訳専用の PLaMo は固定した PFN のモデルコードを実行する。
 - [RMSNorm の比較](lab/RMSNorm-results.md) で自作 Triton と vLLM の CUDA 実装を測る。自作カーネルは配信サーバーには組み込んでいない。
 - [残差加算と RMSNorm の融合](lab/RESIDUAL.md) で、幅 2560 の BF16 テンソルを使って演算をまとめる効果を測る。

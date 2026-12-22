@@ -20,21 +20,27 @@ case "${1:-}" in
         export QWEN_SEQS=64 QWEN_MEMORY=0.78
         export QWEN_CAPTURE="--cudagraph-capture-sizes 1 2 3 4 5 6 7 8 12 16 20 24 32 40 48 56 64"
         export QWEN_CACHE="--enable-prefix-caching --mamba-cache-mode align --stream-interval 4" ;;
-      throughput)
-        [[ "$1" == qwen ]] || { echo "throughput is Qwen-only" >&2; exit 2; }
-        export QWEN_SEQS=48 QWEN_CAPTURE="--cudagraph-capture-sizes 1 2 3 4 5 6 7 8 12 16 20 24 32 40 48" ;;
+      throughput|ngram|ngram7)
+        [[ "$1" == qwen ]] || { echo "Qwen-only mode" >&2; exit 2; }
+        export QWEN_SEQS=48 QWEN_CAPTURE="--cudagraph-capture-sizes 1 2 3 4 5 6 7 8 12 16 20 24 32 40 48"
+        if [[ "$2" != throughput ]]; then
+          draft=3
+          if [[ "$2" == ngram7 ]]; then draft=7; fi
+          export QWEN_CACHE="--enable-prefix-caching --mamba-cache-mode align --speculative-config '{\"method\":\"ngram\",\"num_speculative_tokens\":$draft,\"prompt_lookup_min\":3,\"prompt_lookup_max\":8}'"
+        fi ;;
       baseline|graph)
         export EXEC_MODE="-cc.mode=none -cc.cudagraph_mode=FULL_DECODE_ONLY"
         if [[ "$2" == baseline ]]; then export QWEN_SEQS=8 QWEN_CAPTURE=""; fi ;;
       default) ;;
-      *) echo "mode: default | baseline | graph | eager | throughput | bulk | stream4" >&2; exit 2 ;;
+      *) echo "mode: default | baseline | graph | eager | throughput | bulk | stream4 | ngram | ngram7" >&2; exit 2 ;;
     esac
     docker compose "${files[@]}" up -d --wait
     ;;
   bench) docker compose exec -T vllm python3 -u /lab/sweep.py ;;
+  decode) docker compose exec -T vllm python3 -u /lab/decode.py ;;
   load) shift; docker compose exec -T vllm python3 -u /lab/load.py "$@" ;;
   verify) shift; docker compose exec -T vllm python3 -u /lab/verify.py "$@" ;;
   prefix) docker compose exec -T vllm python3 -u /lab/prefix.py ;;
   translate) shift; docker compose exec -T vllm python3 /lab/translate.py "$@" ;;
-  *) echo "bash lab.sh fetch | qwen [baseline|graph|eager|throughput|bulk|stream4] | plamo [graph|eager] | original | bench | load | verify | prefix | translate" >&2; exit 2 ;;
+  *) echo "bash lab.sh fetch | qwen [baseline|graph|eager|throughput|bulk|stream4|ngram|ngram7] | plamo [graph|eager] | original | bench | decode | load | verify | prefix | translate" >&2; exit 2 ;;
 esac
