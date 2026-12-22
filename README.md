@@ -2,6 +2,8 @@
 
 RTX 3060 12 GB で、Qwen3.5-4B INT4 の同時処理数と待ち時間、PLaMo 3 Translate 2B の翻訳、Triton カーネルの実行時間を調べる。速度測定はコンテナ内から vLLM に直接送信する。Open WebUI は手動の会話確認用。
 
+**[長時間の再測定と生データ](REPEAT.md)** を最初に読む。96 接続で待ち時間を安定させるなら 48 系列、先読みは CSV のように原文と結果を照合できる場合に絞る。以下の短時間の実験は設定の探索用。
+
 ## まず Qwen3.5 を動かす
 
 Windows 11、Git Bash、GPU 対応 Docker Desktop（Linux コンテナ）で検証。認証を無効にしているので個人用 PC のローカル環境に限る。初回は両モデルを取得する。重み・会話履歴は Docker ボリュームに保存する。
@@ -12,7 +14,7 @@ cd vllm-rtx3060-lab
 bash lab.sh fetch
 bash lab.sh qwen throughput
 bash lab.sh verify 48
-bash lab.sh load 1 8 24 48
+bash lab.sh load 1 8 24 48  # 短時間の動作確認
 ```
 
 - [高負荷時の比較](BULK.md) で独立した短い入力をまとめて処理する。

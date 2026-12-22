@@ -1,5 +1,7 @@
 # Qwen3.5-4B の同時処理上限を探る
 
+> 予備実験。各クライアントが 2 件で終了する。継続負荷での判断には、[5 分ずつ測った再試験の分布](REPEAT.md) を参照。ここで観測した初回表示の 76.6% 短縮をそのまま継続負荷には適用できない。
+
 Windows 11 / Docker Desktop / RTX 3060 12 GB / vLLM 0.24.0。[Intel の INT4 重み](https://huggingface.co/Intel/Qwen3.5-4B-int4-AutoRound) と BF16 活性、最大長 8192、ステップ上限 2048、torch.compile と decode 用 CUDA Graph を共通にした。モデルとイメージは [qwen.yaml](qwen.yaml) と [compose.yaml](compose.yaml) で固定。
 
 ## 再現手順

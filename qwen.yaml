@@ -11,6 +11,6 @@ services:
       --default-chat-template-kwargs '{"enable_thinking":false}'
       --dtype bfloat16 --max-model-len 8192
       --gpu-memory-utilization ${QWEN_MEMORY:-0.72} --max-num-seqs ${QWEN_SEQS:-24}
-      --max-num-batched-tokens 2048
+      --max-num-batched-tokens ${QWEN_BUDGET:-2048}
       ${QWEN_CAPTURE---cudagraph-capture-sizes 1 2 3 4 5 6 7 8 12 16 20 24}
       ${EXEC_MODE--cc.cudagraph_mode=FULL_DECODE_ONLY}
